@@ -1,8 +1,22 @@
 #!/bin/bash
 # check-env.sh - Check kernel development environment dependencies
-# Usage: ./check-env.sh
+# Usage: ./check-env.sh [-h|--help]
 
 set -e
+
+usage() {
+    echo "Usage: ./check-env.sh [-h|--help]"
+    echo "Check kernel development dependencies and the running kernel build directory."
+}
+
+if [ "$#" -gt 0 ]; then
+    if [ "$#" -eq 1 ] && { [ "$1" = -h ] || [ "$1" = --help ]; }; then
+        usage
+        exit 0
+    fi
+    usage >&2
+    exit 2
+fi
 
 GREEN='\033[0;32m'
 RED='\033[0;31m'

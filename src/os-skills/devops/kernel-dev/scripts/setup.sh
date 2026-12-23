@@ -1,8 +1,22 @@
 #!/bin/bash
 # setup.sh - Automatic kernel development environment setup
-# Usage: ./setup.sh
+# Usage: ./setup.sh [-h|--help]
 
 set -e
+
+usage() {
+    echo "Usage: ./setup.sh [-h|--help]"
+    echo "Install kernel development dependencies and check the build environment."
+}
+
+if [ "$#" -gt 0 ]; then
+    if [ "$#" -eq 1 ] && { [ "$1" = -h ] || [ "$1" = --help ]; }; then
+        usage
+        exit 0
+    fi
+    usage >&2
+    exit 2
+fi
 
 GREEN='\033[0;32m'
 RED='\033[0;31m'
