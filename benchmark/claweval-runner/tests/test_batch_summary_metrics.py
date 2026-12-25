@@ -31,6 +31,27 @@ def _analyze(monkeypatch: pytest.MonkeyPatch):
     return module
 
 
+def test_null_trace_preserves_failed_trial_and_neighbor(monkeypatch):
+    module = _analyze(monkeypatch)
+    failed = {"passed": False, "error": "worker timed out"}
+    neighbor = {"passed": True, "trace": "T001_abc123.jsonl"}
+    data = [{"task_id": "T001", "trials": [failed, neighbor]}]
+    expected = module.build_summary_table(data)
+    structured = module.build_structured_data(data, {}, "batch")
+
+    failed["trace"] = None
+
+    rows = module.build_summary_table(data)
+    assert rows == expected
+    assert [row[rows[0].index("Trial ID")] for row in rows[1:]] == ["", "abc123"]
+    assert rows[1][rows[0].index("Failure Reason")] == failed["error"]
+    report = module.build_structured_data(data, {}, "batch")
+    assert report == structured
+    trials = report["tasks"][0]["trials"]
+    assert [trial["trial_id"] for trial in trials] == ["", "abc123"]
+    assert trials[0]["error"] == failed["error"]
+
+
 def _check(tmp_path: Path, module, data: list, summary: dict):
     path = tmp_path / "batch_summary.json"
     path.write_text(json.dumps(summary), encoding="utf-8")
